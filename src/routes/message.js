@@ -1,10 +1,17 @@
 import { v4 as uuidv4 } from 'uuid';
 import { Router } from 'express';
+import { validateListQuery } from '../middleware/validation';
+import { applyListFilters } from '../utils/listUtils';
 
 const router = Router();
 
-router.get('/', (req, res) => {
-  return res.send(Object.values(req.context.models.messages));
+const MESSAGE_SORT_FIELDS = ['id', 'text', 'userId'];
+const MESSAGE_SEARCH_FIELDS = ['text'];
+
+router.get('/', validateListQuery(MESSAGE_SORT_FIELDS), (req, res) => {
+  const messages = Object.values(req.context.models.messages);
+  const result = applyListFilters(messages, req.query, MESSAGE_SEARCH_FIELDS);
+  return res.json(result);
 });
 
 router.get('/:messageId', (req, res) => {
