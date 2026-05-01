@@ -1,4 +1,4 @@
-let users = {
+const initialUsers = {
   1: {
     id: '1',
     username: 'Robin Wieruch',
@@ -9,7 +9,7 @@ let users = {
   },
 };
 
-let messages = {
+const initialMessages = {
   1: {
     id: '1',
     text: 'Hello World',
@@ -22,7 +22,13 @@ let messages = {
   },
 };
 
-export default {
-  users,
-  messages,
+const models = {
+  users: JSON.parse(JSON.stringify(initialUsers)),
+  messages: JSON.parse(JSON.stringify(initialMessages)),
+  resetModels: () => {
+    models.users = JSON.parse(JSON.stringify(initialUsers));
+    models.messages = JSON.parse(JSON.stringify(initialMessages));
+  },
 };
+
+export default models;
