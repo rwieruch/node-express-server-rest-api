@@ -17,6 +17,16 @@ describe('Users API', () => {
         
         expect(res.statusCode).toBe(200);
         expect(res.body.items).toHaveLength(8);
+        
+        expect(res.body.items[0]).toEqual({ id: '1', username: 'Robin Wieruch' });
+        expect(res.body.items[1]).toEqual({ id: '2', username: 'Dave Davids' });
+        expect(res.body.items[2]).toEqual({ id: '3', username: 'Alice Smith' });
+        expect(res.body.items[3]).toEqual({ id: '4', username: 'Bob Johnson' });
+        expect(res.body.items[4]).toEqual({ id: '5', username: 'Charlie Brown' });
+        expect(res.body.items[5]).toEqual({ id: '6', username: 'Diana Prince' });
+        expect(res.body.items[6]).toEqual({ id: '7', username: 'Edward Norton' });
+        expect(res.body.items[7]).toEqual({ id: '8', username: 'Fiona Green' });
+        
         expect(res.body.pagination).toEqual({
           page: 1,
           pageSize: 10,
@@ -50,6 +60,11 @@ describe('Users API', () => {
         
         expect(res.statusCode).toBe(200);
         expect(res.body.items).toHaveLength(3);
+        
+        expect(res.body.items[0]).toEqual({ id: '1', username: 'Robin Wieruch' });
+        expect(res.body.items[1]).toEqual({ id: '2', username: 'Dave Davids' });
+        expect(res.body.items[2]).toEqual({ id: '3', username: 'Alice Smith' });
+        
         expect(res.body.pagination).toEqual({
           page: 1,
           pageSize: 3,
@@ -67,9 +82,19 @@ describe('Users API', () => {
         
         expect(res.statusCode).toBe(200);
         expect(res.body.items).toHaveLength(3);
-        expect(res.body.pagination.page).toBe(2);
-        expect(res.body.pagination.hasNextPage).toBe(true);
-        expect(res.body.pagination.hasPrevPage).toBe(true);
+        
+        expect(res.body.items[0]).toEqual({ id: '4', username: 'Bob Johnson' });
+        expect(res.body.items[1]).toEqual({ id: '5', username: 'Charlie Brown' });
+        expect(res.body.items[2]).toEqual({ id: '6', username: 'Diana Prince' });
+        
+        expect(res.body.pagination).toEqual({
+          page: 2,
+          pageSize: 3,
+          totalItems: 8,
+          totalPages: 3,
+          hasNextPage: true,
+          hasPrevPage: true,
+        });
       });
 
       it('should return last page correctly (partial items)', async () => {
@@ -79,10 +104,18 @@ describe('Users API', () => {
         
         expect(res.statusCode).toBe(200);
         expect(res.body.items).toHaveLength(2);
-        expect(res.body.pagination.page).toBe(3);
-        expect(res.body.pagination.totalPages).toBe(3);
-        expect(res.body.pagination.hasNextPage).toBe(false);
-        expect(res.body.pagination.hasPrevPage).toBe(true);
+        
+        expect(res.body.items[0]).toEqual({ id: '7', username: 'Edward Norton' });
+        expect(res.body.items[1]).toEqual({ id: '8', username: 'Fiona Green' });
+        
+        expect(res.body.pagination).toEqual({
+          page: 3,
+          pageSize: 3,
+          totalItems: 8,
+          totalPages: 3,
+          hasNextPage: false,
+          hasPrevPage: true,
+        });
       });
 
       it('should return empty items when page exceeds totalPages', async () => {
@@ -115,6 +148,12 @@ describe('Users API', () => {
         expect(res.body.pagination.page).toBe(1);
         expect(res.body.pagination.pageSize).toBe(5);
         expect(res.body.items).toHaveLength(5);
+        
+        expect(res.body.items[0]).toEqual({ id: '1', username: 'Robin Wieruch' });
+        expect(res.body.items[1]).toEqual({ id: '2', username: 'Dave Davids' });
+        expect(res.body.items[2]).toEqual({ id: '3', username: 'Alice Smith' });
+        expect(res.body.items[3]).toEqual({ id: '4', username: 'Bob Johnson' });
+        expect(res.body.items[4]).toEqual({ id: '5', username: 'Charlie Brown' });
       });
     });
 
@@ -259,7 +298,20 @@ describe('Users API', () => {
         
         expect(res.statusCode).toBe(200);
         expect(res.body.items).toHaveLength(3);
-        expect(res.body.pagination.page).toBe(2);
+        
+        const usernames = res.body.items.map(u => u.username);
+        expect(usernames[0]).toBe('Dave Davids');
+        expect(usernames[1]).toBe('Diana Prince');
+        expect(usernames[2]).toBe('Edward Norton');
+        
+        expect(res.body.pagination).toEqual({
+          page: 2,
+          pageSize: 3,
+          totalItems: 8,
+          totalPages: 3,
+          hasNextPage: true,
+          hasPrevPage: true,
+        });
       });
     });
 
@@ -449,7 +501,15 @@ describe('Users API', () => {
           .query({ search: 'on', sortBy: 'username', sortOrder: 'asc', page: 1, pageSize: 10 });
         
         expect(res.statusCode).toBe(200);
-        expect(res.body.items.length).toBeGreaterThan(0);
+        
+        const usernames = res.body.items.map(u => u.username);
+        usernames.forEach(username => {
+          expect(username.toLowerCase()).toContain('on');
+        });
+        
+        for (let i = 0; i < usernames.length - 1; i++) {
+          expect(usernames[i].localeCompare(usernames[i + 1])).toBeLessThanOrEqual(0);
+        }
       });
 
       it('should return correct results with all features combined', async () => {
@@ -464,8 +524,24 @@ describe('Users API', () => {
           });
         
         expect(res.statusCode).toBe(200);
-        expect(res.body.items).toBeDefined();
-        expect(res.body.pagination).toBeDefined();
+        
+        const usernames = res.body.items.map(u => u.username);
+        expect(usernames).toEqual([
+          'Alice Smith',
+          'Charlie Brown',
+          'Dave Davids',
+          'Diana Prince',
+          'Edward Norton',
+        ]);
+        
+        expect(res.body.pagination).toEqual({
+          page: 1,
+          pageSize: 5,
+          totalItems: 6,
+          totalPages: 2,
+          hasNextPage: true,
+          hasPrevPage: false,
+        });
       });
     });
   });

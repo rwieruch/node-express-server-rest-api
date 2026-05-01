@@ -17,6 +17,18 @@ describe('Messages API', () => {
         
         expect(res.statusCode).toBe(200);
         expect(res.body.items).toHaveLength(10);
+        
+        expect(res.body.items[0]).toEqual({ id: '1', text: 'Hello World', userId: '1' });
+        expect(res.body.items[1]).toEqual({ id: '2', text: 'By World', userId: '2' });
+        expect(res.body.items[2]).toEqual({ id: '3', text: 'This is a test message', userId: '1' });
+        expect(res.body.items[3]).toEqual({ id: '4', text: 'Another message here', userId: '3' });
+        expect(res.body.items[4]).toEqual({ id: '5', text: 'Testing pagination feature', userId: '2' });
+        expect(res.body.items[5]).toEqual({ id: '6', text: 'Search functionality works', userId: '4' });
+        expect(res.body.items[6]).toEqual({ id: '7', text: 'Sorting by different fields', userId: '1' });
+        expect(res.body.items[7]).toEqual({ id: '8', text: 'Last message for testing', userId: '5' });
+        expect(res.body.items[8]).toEqual({ id: '9', text: 'Extra message one', userId: '6' });
+        expect(res.body.items[9]).toEqual({ id: '10', text: 'Extra message two', userId: '7' });
+        
         expect(res.body.pagination).toEqual({
           page: 1,
           pageSize: 10,
@@ -51,6 +63,13 @@ describe('Messages API', () => {
         
         expect(res.statusCode).toBe(200);
         expect(res.body.items).toHaveLength(5);
+        
+        expect(res.body.items[0]).toEqual({ id: '1', text: 'Hello World', userId: '1' });
+        expect(res.body.items[1]).toEqual({ id: '2', text: 'By World', userId: '2' });
+        expect(res.body.items[2]).toEqual({ id: '3', text: 'This is a test message', userId: '1' });
+        expect(res.body.items[3]).toEqual({ id: '4', text: 'Another message here', userId: '3' });
+        expect(res.body.items[4]).toEqual({ id: '5', text: 'Testing pagination feature', userId: '2' });
+        
         expect(res.body.pagination).toEqual({
           page: 1,
           pageSize: 5,
@@ -68,9 +87,21 @@ describe('Messages API', () => {
         
         expect(res.statusCode).toBe(200);
         expect(res.body.items).toHaveLength(5);
-        expect(res.body.pagination.page).toBe(2);
-        expect(res.body.pagination.hasNextPage).toBe(true);
-        expect(res.body.pagination.hasPrevPage).toBe(true);
+        
+        expect(res.body.items[0]).toEqual({ id: '6', text: 'Search functionality works', userId: '4' });
+        expect(res.body.items[1]).toEqual({ id: '7', text: 'Sorting by different fields', userId: '1' });
+        expect(res.body.items[2]).toEqual({ id: '8', text: 'Last message for testing', userId: '5' });
+        expect(res.body.items[3]).toEqual({ id: '9', text: 'Extra message one', userId: '6' });
+        expect(res.body.items[4]).toEqual({ id: '10', text: 'Extra message two', userId: '7' });
+        
+        expect(res.body.pagination).toEqual({
+          page: 2,
+          pageSize: 5,
+          totalItems: 12,
+          totalPages: 3,
+          hasNextPage: true,
+          hasPrevPage: true,
+        });
       });
 
       it('should return third page correctly (partial items)', async () => {
@@ -80,10 +111,18 @@ describe('Messages API', () => {
         
         expect(res.statusCode).toBe(200);
         expect(res.body.items).toHaveLength(2);
-        expect(res.body.pagination.page).toBe(3);
-        expect(res.body.pagination.totalPages).toBe(3);
-        expect(res.body.pagination.hasNextPage).toBe(false);
-        expect(res.body.pagination.hasPrevPage).toBe(true);
+        
+        expect(res.body.items[0]).toEqual({ id: '11', text: 'Eleventh message here', userId: '8' });
+        expect(res.body.items[1]).toEqual({ id: '12', text: 'Twelfth message testing', userId: '1' });
+        
+        expect(res.body.pagination).toEqual({
+          page: 3,
+          pageSize: 5,
+          totalItems: 12,
+          totalPages: 3,
+          hasNextPage: false,
+          hasPrevPage: true,
+        });
       });
 
       it('should return empty items when page exceeds totalPages', async () => {
@@ -116,6 +155,10 @@ describe('Messages API', () => {
         expect(res.body.pagination.page).toBe(1);
         expect(res.body.pagination.pageSize).toBe(3);
         expect(res.body.items).toHaveLength(3);
+        
+        expect(res.body.items[0]).toEqual({ id: '1', text: 'Hello World', userId: '1' });
+        expect(res.body.items[1]).toEqual({ id: '2', text: 'By World', userId: '2' });
+        expect(res.body.items[2]).toEqual({ id: '3', text: 'This is a test message', userId: '1' });
       });
 
       it('should return second page of default pageSize (10)', async () => {
@@ -125,10 +168,18 @@ describe('Messages API', () => {
         
         expect(res.statusCode).toBe(200);
         expect(res.body.items).toHaveLength(2);
-        expect(res.body.pagination.page).toBe(2);
-        expect(res.body.pagination.totalPages).toBe(2);
-        expect(res.body.pagination.hasNextPage).toBe(false);
-        expect(res.body.pagination.hasPrevPage).toBe(true);
+        
+        expect(res.body.items[0]).toEqual({ id: '11', text: 'Eleventh message here', userId: '8' });
+        expect(res.body.items[1]).toEqual({ id: '12', text: 'Twelfth message testing', userId: '1' });
+        
+        expect(res.body.pagination).toEqual({
+          page: 2,
+          pageSize: 10,
+          totalItems: 12,
+          totalPages: 2,
+          hasNextPage: false,
+          hasPrevPage: true,
+        });
       });
     });
 
@@ -176,7 +227,13 @@ describe('Messages API', () => {
           .query({ search: 'message' });
         
         expect(res.statusCode).toBe(200);
-        expect(res.body.items.length).toBeGreaterThan(1);
+        expect(res.body.items).toHaveLength(7);
+        expect(res.body.pagination.totalItems).toBe(7);
+        
+        const texts = res.body.items.map(m => m.text);
+        texts.forEach(text => {
+          expect(text.toLowerCase()).toContain('message');
+        });
       });
 
       it('should return multiple matching messages with "test" keyword', async () => {
@@ -185,7 +242,13 @@ describe('Messages API', () => {
           .query({ search: 'test' });
         
         expect(res.statusCode).toBe(200);
-        expect(res.body.items.length).toBeGreaterThanOrEqual(2);
+        expect(res.body.items).toHaveLength(4);
+        expect(res.body.pagination.totalItems).toBe(4);
+        
+        const texts = res.body.items.map(m => m.text);
+        texts.forEach(text => {
+          expect(text.toLowerCase()).toContain('test');
+        });
       });
 
       it('should return empty items when search does not match', async () => {
@@ -297,7 +360,20 @@ describe('Messages API', () => {
         
         expect(res.statusCode).toBe(200);
         expect(res.body.items).toHaveLength(5);
-        expect(res.body.pagination.page).toBe(2);
+        
+        const texts = res.body.items.map(m => m.text);
+        for (let i = 0; i < texts.length - 1; i++) {
+          expect(texts[i].localeCompare(texts[i + 1])).toBeLessThanOrEqual(0);
+        }
+        
+        expect(res.body.pagination).toEqual({
+          page: 2,
+          pageSize: 5,
+          totalItems: 12,
+          totalPages: 3,
+          hasNextPage: true,
+          hasPrevPage: true,
+        });
       });
     });
 
@@ -469,6 +545,19 @@ describe('Messages API', () => {
         
         expect(res.statusCode).toBe(200);
         expect(res.body.items).toHaveLength(2);
+        
+        const texts = res.body.items.map(m => m.text);
+        expect(texts).toContain('Hello World');
+        expect(texts).toContain('By World');
+        
+        expect(res.body.pagination).toEqual({
+          page: 1,
+          pageSize: 10,
+          totalItems: 2,
+          totalPages: 1,
+          hasNextPage: false,
+          hasPrevPage: false,
+        });
       });
 
       it('should combine sort and pagination', async () => {
@@ -478,7 +567,16 @@ describe('Messages API', () => {
         
         expect(res.statusCode).toBe(200);
         expect(res.body.items).toHaveLength(1);
-        expect(res.body.items[0].text).toBe('Another message here');
+        expect(res.body.items[0]).toEqual({ id: '4', text: 'Another message here', userId: '3' });
+        
+        expect(res.body.pagination).toEqual({
+          page: 1,
+          pageSize: 1,
+          totalItems: 12,
+          totalPages: 12,
+          hasNextPage: true,
+          hasPrevPage: false,
+        });
       });
 
       it('should combine search, sort and pagination', async () => {
@@ -487,7 +585,27 @@ describe('Messages API', () => {
           .query({ search: 'message', sortBy: 'text', sortOrder: 'asc', page: 1, pageSize: 10 });
         
         expect(res.statusCode).toBe(200);
-        expect(res.body.items.length).toBeGreaterThan(0);
+        expect(res.body.items).toHaveLength(7);
+        
+        const texts = res.body.items.map(m => m.text);
+        expect(texts).toEqual([
+          'Another message here',
+          'Eleventh message here',
+          'Extra message one',
+          'Extra message two',
+          'Last message for testing',
+          'This is a test message',
+          'Twelfth message testing',
+        ]);
+        
+        expect(res.body.pagination).toEqual({
+          page: 1,
+          pageSize: 10,
+          totalItems: 7,
+          totalPages: 1,
+          hasNextPage: false,
+          hasPrevPage: false,
+        });
       });
 
       it('should return correct results with all features combined', async () => {
@@ -502,8 +620,24 @@ describe('Messages API', () => {
           });
         
         expect(res.statusCode).toBe(200);
-        expect(res.body.items).toBeDefined();
-        expect(res.body.pagination).toBeDefined();
+        expect(res.body.items).toHaveLength(4);
+        
+        const texts = res.body.items.map(m => m.text);
+        expect(texts).toEqual([
+          'Last message for testing',
+          'Testing pagination feature',
+          'This is a test message',
+          'Twelfth message testing',
+        ]);
+        
+        expect(res.body.pagination).toEqual({
+          page: 1,
+          pageSize: 5,
+          totalItems: 4,
+          totalPages: 1,
+          hasNextPage: false,
+          hasPrevPage: false,
+        });
       });
 
       it('should paginate search results correctly', async () => {
@@ -513,9 +647,18 @@ describe('Messages API', () => {
         
         expect(res.statusCode).toBe(200);
         expect(res.body.items).toHaveLength(2);
-        expect(res.body.pagination.totalItems).toBeGreaterThan(2);
-        expect(res.body.pagination.totalPages).toBeGreaterThan(1);
-        expect(res.body.pagination.hasNextPage).toBe(true);
+        
+        expect(res.body.items[0]).toEqual({ id: '3', text: 'This is a test message', userId: '1' });
+        expect(res.body.items[1]).toEqual({ id: '4', text: 'Another message here', userId: '3' });
+        
+        expect(res.body.pagination).toEqual({
+          page: 1,
+          pageSize: 2,
+          totalItems: 7,
+          totalPages: 4,
+          hasNextPage: true,
+          hasPrevPage: false,
+        });
       });
 
       it('should return second page of search results', async () => {
@@ -524,8 +667,19 @@ describe('Messages API', () => {
           .query({ search: 'message', page: 2, pageSize: 2 });
         
         expect(res.statusCode).toBe(200);
-        expect(res.body.pagination.page).toBe(2);
-        expect(res.body.pagination.hasPrevPage).toBe(true);
+        expect(res.body.items).toHaveLength(2);
+        
+        expect(res.body.items[0]).toEqual({ id: '8', text: 'Last message for testing', userId: '5' });
+        expect(res.body.items[1]).toEqual({ id: '9', text: 'Extra message one', userId: '6' });
+        
+        expect(res.body.pagination).toEqual({
+          page: 2,
+          pageSize: 2,
+          totalItems: 7,
+          totalPages: 4,
+          hasNextPage: true,
+          hasPrevPage: true,
+        });
       });
 
       it('should sort search results correctly', async () => {
@@ -534,7 +688,22 @@ describe('Messages API', () => {
           .query({ search: 'message', sortBy: 'text', sortOrder: 'desc' });
         
         expect(res.statusCode).toBe(200);
-        expect(res.body.items.length).toBeGreaterThan(0);
+        expect(res.body.items).toHaveLength(7);
+        
+        const texts = res.body.items.map(m => m.text);
+        expect(texts).toEqual([
+          'Twelfth message testing',
+          'This is a test message',
+          'Last message for testing',
+          'Extra message two',
+          'Extra message one',
+          'Eleventh message here',
+          'Another message here',
+        ]);
+        
+        for (let i = 0; i < texts.length - 1; i++) {
+          expect(texts[i].localeCompare(texts[i + 1])).toBeGreaterThanOrEqual(0);
+        }
       });
     });
   });
